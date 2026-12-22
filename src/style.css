@@ -329,3 +329,196 @@ body {
 .maplibregl-ctrl-group button span {
   filter: invert(0.9);
 }
+
+/* Phone-only pieces of the legend sheet and the layers button: hidden on wide screens. */
+#sheet-toggle,
+#sheet-summary {
+  display: none;
+}
+
+.layers-ctrl {
+  position: relative;
+}
+
+.layers-button {
+  display: grid !important;
+  place-items: center;
+  color: var(--text);
+}
+
+.layers-button[aria-expanded='true'] {
+  background: var(--magenta) !important;
+  border-radius: 4px;
+}
+
+/* --- Phones: the map first. A shallow banner, city chips to swipe through, the legend as a bottom sheet that
+   starts folded, map layers behind a button under the zoom buttons. --- */
+@media (max-width: 720px) {
+  #top-scrim {
+    height: 132px;
+  }
+  #picado {
+    margin-bottom: -16px;
+    transform: scaleY(0.62);
+    transform-origin: top;
+  }
+  #banner h1 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.1;
+  }
+
+  #places {
+    top: 70px;
+    padding: 0;
+  }
+  #places .marquee {
+    padding: 0 10px 4px;
+    scrollbar-width: none;
+  }
+  #places .marquee::-webkit-scrollbar {
+    display: none;
+  }
+  #places button {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  #map .maplibregl-ctrl-top-right {
+    top: 120px;
+  }
+
+  /* The layers card hangs to the left of its button. */
+  #layers {
+    top: 0;
+    right: calc(100% + 8px);
+    bottom: auto;
+    width: max-content;
+    padding: 10px 14px;
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+  #layers[hidden] {
+    display: none;
+  }
+  .toggle {
+    min-height: 44px;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  /* --- Legend as a bottom sheet (src/sheet.js) --- */
+  #legend {
+    position: fixed; /* below the edge of the screen it must not make the page scroll */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 70svh;
+    overflow-y: auto;
+    padding: 0 16px calc(12px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    background: #130f26;
+    backdrop-filter: none;
+    overscroll-behavior: contain; /* no rubber-band: a pull at the top drags the sheet instead */
+    will-change: transform;
+  }
+  /* Until the script has measured it: the grab bar and the summary. */
+  #legend.collapsed {
+    transform: translateY(calc(100% - 62px - env(safe-area-inset-bottom)));
+    overflow: hidden;
+    touch-action: none;
+  }
+  /* Kept in the layout so the sheet's height does not change, but nothing shows under the strip's last line. */
+  #legend [inert] {
+    visibility: hidden;
+  }
+  #sheet-toggle {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: calc(100% + 32px);
+    height: 22px;
+    margin: 0 -16px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    background: #130f26;
+    cursor: pointer;
+    touch-action: none;
+  }
+  #sheet-toggle::before {
+    content: '';
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(245, 233, 214, 0.35);
+  }
+  #sheet-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 28px;
+  }
+  #sheet-scope {
+    flex: none;
+    font: 700 26px/28px 'Amatic SC', cursive;
+  }
+  .stack {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+    height: 10px;
+  }
+  .stack[hidden] {
+    display: none;
+  }
+  .stack span {
+    flex: 0 1 0;
+    min-width: 2px;
+    border-radius: 2px;
+    background: var(--c);
+  }
+  #legend h2 {
+    margin: 14px 0 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  #legend .row {
+    min-height: 44px;
+    margin: 0;
+    font-size: 15px;
+  }
+  #legend .credit {
+    max-width: none;
+    font-size: 12px;
+  }
+
+  /* A tapped street's card sits above the folded sheet, not under the finger. */
+  #info {
+    left: 10px !important;
+    right: 10px;
+    top: auto !important;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    max-width: none;
+    padding: 12px 14px;
+  }
+  #info-street {
+    font-size: 16px;
+  }
+  #info-status {
+    font-size: 14px;
+  }
+  #info-detail,
+  #info-loc {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  #map .maplibregl-ctrl-group:not(:empty) button {
+    width: 40px;
+    height: 40px;
+  }
+}

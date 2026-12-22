@@ -189,23 +189,32 @@
   stroke-linecap: round;
 }
 
+/* On phones the card is a low strip along the bottom, so the page stays in view: the title, one line to type in and
+   the small print. */
 @media (max-width: 560px) {
   #updates,
   #updates.on-map {
     right: 0;
     bottom: 0;
     width: 100%;
-    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    padding: 16px 16px max(14px, env(safe-area-inset-bottom));
     border-width: 1px 0 0;
     border-radius: 16px 16px 0 0;
   }
 
-  .updates-row {
-    flex-direction: column;
+  #updates #updates-text {
+    display: none;
   }
 
-  .updates-row input {
-    flex: none;
+  .updates-row {
+    margin-top: 12px;
+  }
+
+  .updates-close {
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
   }
 }
 

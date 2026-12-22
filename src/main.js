@@ -2,7 +2,11 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Protocol } from 'pmtiles';
 import { buildStyle, COLORS } from './basemap-style.js';
+import { initSheet } from './sheet.js';
+import STATS from './stats.json';
 import { initUpdates } from './updates.js';
+
+const phone = matchMedia('(max-width: 720px)');
 
 const protocol = new Protocol();
 maplibregl.addProtocol('pmtiles', protocol.tile);
@@ -55,6 +59,89 @@ map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-lef
   });
 }
 
+// --- Layers button (phones) ---
+// On a phone the bottom corners are behind the legend sheet, so the layer toggles move into a button under the
+// zoom buttons, as on the US and Canada maps. Wide screens keep the card in the bottom-right corner.
+const layersCard = document.getElementById('layers');
+{
+  const home = { parent: layersCard.parentNode, next: layersCard.nextSibling };
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'layers-button';
+  button.title = 'Map layers';
+  button.setAttribute('aria-label', 'Map layers');
+  button.setAttribute('aria-controls', 'layers');
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>';
+  const container = document.createElement('div');
+  container.className = 'maplibregl-ctrl maplibregl-ctrl-group layers-ctrl';
+  container.append(button);
+  const setOpen = (open) => {
+    layersCard.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+  button.addEventListener('click', () => setOpen(layersCard.hidden));
+  document.addEventListener('pointerdown', (e) => {
+    if (phone.matches && !layersCard.hidden && !container.contains(e.target)) setOpen(false);
+  });
+  container.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || layersCard.hidden) return;
+    e.stopPropagation();
+    setOpen(false);
+    button.focus();
+  });
+  const control = { onAdd: () => container, onRemove: () => container.remove() };
+  let added = false;
+  const place = () => {
+    if (phone.matches && !added) {
+      map.addControl(control, 'top-right');
+      container.append(layersCard);
+      setOpen(false);
+      added = true;
+    } else if (!phone.matches && added) {
+      home.parent.insertBefore(layersCard, home.next);
+      layersCard.hidden = false;
+      map.removeControl(control);
+      added = false;
+    }
+  };
+  place();
+  phone.addEventListener('change', place);
+}
+
+// The credit has to stay on screen. On phones the bottom-left corner is behind the legend sheet, so it moves
+// under the layers button. The element itself moves, not the control, so the collapse handling above holds.
+{
+  const attrib = document.querySelector('#map .maplibregl-ctrl-attrib');
+  const placeAttrib = () =>
+    attrib &&
+    document.querySelector(`#map .maplibregl-ctrl-${phone.matches ? 'top-right' : 'bottom-left'}`).append(attrib);
+  placeAttrib();
+  phone.addEventListener('change', placeAttrib);
+}
+
+// --- Legend as a bottom sheet (phones) ---
+// The same sheet as on the US and Canada maps: it starts folded to its summary row, so the map comes first, and a
+// swipe or a tap opens it. The bar is the national split by source, from the same figures as the landing page.
+{
+  const { km } = STATS;
+  document.getElementById('sheet-stack').innerHTML = [
+    ['#2EE6D6', km.both],
+    ['#FFA800', km.inegi_only],
+    ['#B98CFF', km.osm_only + km.connector],
+    ['#F5E9D6', km.synth_tagged],
+  ]
+    .map(([color, value]) => `<span style="--c:${color};flex-grow:${value}"></span>`)
+    .join('');
+  const sheet = initSheet({
+    phone,
+    panel: document.getElementById('legend'),
+    peekAt: () => document.getElementById('sheet-summary'),
+    onChange: () => (document.getElementById('info').hidden = true),
+  });
+  map.on('click', () => phone.matches && sheet.fold());
+}
+
 // --- Fly-to presets ---
 const PLACES = [
   { name: 'Mexico City', center: [-99.1332, 19.4326], zoom: 14.5, pitch: 60, bearing: -17 },
@@ -103,7 +190,8 @@ function makeChip(p, isClone) {
 for (const p of PLACES) mainSet.appendChild(makeChip(p, false));
 for (const p of PLACES) cloneSet.appendChild(makeChip(p, true));
 
-if (prefersReducedMotion) {
+// Phones get a static strip to swipe through: a moving ticker is hard to tap, and the pause button crowds it.
+if (prefersReducedMotion || phone.matches) {
   nav.classList.add('reduced-motion'); // static, scrollable strip; clones hidden in CSS
   document.getElementById('marquee-toggle').hidden = true;
 } else {
