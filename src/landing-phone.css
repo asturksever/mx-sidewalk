@@ -1,0 +1,352 @@
+/* The landing pages on phones: the map near the top, short sections, and targets a thumb can hit. Loaded after
+   landing.css; the same file is in the US, Canada and Mexico sites. */
+.fold-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 6px 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fold-button::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border-right: 2px solid var(--fg-3);
+  border-bottom: 2px solid var(--fg-3);
+  transform: rotate(45deg);
+  transition: transform 0.2s var(--ease);
+}
+
+.fold-button[aria-expanded='true']::after {
+  margin-top: 5px;
+  transform: rotate(-135deg);
+}
+
+.fold-button:active {
+  opacity: 0.6;
+}
+
+@media (max-width: 720px) {
+  html {
+    scroll-padding-top: 64px;
+  }
+  body {
+    font-size: 17px;
+  }
+
+  #nav {
+    height: 56px;
+  }
+  .brand {
+    min-height: 44px;
+  }
+
+  /* --- Hero: the title, the search and the map share the first screen; the introduction follows --- */
+  #hero {
+    padding: 22px 16px 28px;
+  }
+  .hero-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .hero-copy {
+    display: contents;
+  }
+  #hero h1 {
+    font-size: clamp(29px, 8.2vw, 36px);
+    line-height: 1.12;
+  }
+  .hero-search {
+    max-width: none;
+    margin-top: 16px;
+  }
+  .hero-search input {
+    height: 48px;
+  }
+  .hero-frame {
+    margin-top: 16px;
+  }
+  .hero-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 14px;
+  }
+  .hero-key {
+    gap: 2px 14px;
+    padding: 6px 12px;
+  }
+  .hero-grid .hero-actions {
+    order: 1;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .hero-grid .hero-actions .btn {
+    flex: 1 1 auto;
+    padding: 0 12px;
+  }
+  .hero-grid .lede {
+    order: 2;
+    margin-top: 18px;
+    font-size: 17px;
+  }
+
+  /* Each figure on a line of its own: what it is on the left, the number on the right. */
+  .hero-stats,
+  #hero .hero-stats {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 22px;
+    padding-top: 0;
+  }
+  .hero-stats > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-stats dt {
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-2);
+  }
+  .hero-stats dd {
+    margin: 0;
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  .hero-stats p {
+    grid-column: 1 / -1;
+    margin: 1px 0 0;
+    font-size: 14px;
+  }
+  .hero-stats-note {
+    margin-top: 14px;
+  }
+
+  /* --- Sections --- */
+  .row,
+  .band {
+    padding: 40px 16px;
+  }
+  .row {
+    gap: 24px;
+  }
+  .row.stacked {
+    gap: 20px;
+  }
+  h2 {
+    font-size: 25px;
+  }
+  .row.fold,
+  .band.fold {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .row.fold.open,
+  .band.fold.open {
+    padding-bottom: 36px;
+  }
+  .fold h2 {
+    font-size: 20px;
+  }
+  .fold:not(.open) .fold-rest {
+    display: none;
+  }
+  .row.fold:not(.open) {
+    gap: 0;
+  }
+  .fold.open .fold-rest {
+    animation: fold-in 0.22s var(--ease);
+  }
+  .fold .row-copy > h2 + p {
+    margin-top: 4px;
+  }
+
+  .more {
+    padding: 10px 0;
+    margin-top: 8px;
+  }
+  .sort button,
+  .sort.by button,
+  .cov-more {
+    height: 42px;
+  }
+  /* The three ways to sort stay on one line; swipe for the rest. */
+  .sort.by {
+    flex-wrap: nowrap;
+    margin-right: -16px;
+    padding-right: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sort.by::-webkit-scrollbar {
+    display: none;
+  }
+  .sort.by > * {
+    flex: none;
+  }
+  .cov-more {
+    width: 100%;
+  }
+
+  /* Steps: the number beside the title instead of above it. */
+  .notes li {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 16px;
+  }
+  .notes li::before {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+  }
+  .notes h3,
+  .door h3 {
+    font-size: 18px;
+  }
+  .notes p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .who {
+    gap: 12px;
+  }
+  .door {
+    padding: 18px;
+  }
+  .door p {
+    margin-top: 6px;
+  }
+  .door .more {
+    margin-top: 0;
+    padding: 12px 0 0;
+  }
+
+  /* --- Footer: links tall enough to tap --- */
+  #cta {
+    padding: 44px 16px;
+  }
+  #foot {
+    gap: 24px 20px;
+    padding: 36px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  /* The long column of links stands beside the two short ones. */
+  #foot nav:nth-of-type(2) {
+    grid-row: span 2;
+  }
+  #foot h3 {
+    margin-bottom: 2px;
+  }
+  #foot nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 0;
+    line-height: 1.25;
+  }
+}
+
+@keyframes fold-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold.open .fold-rest {
+    animation: none;
+  }
+  .fold-button::after {
+    transition: none;
+  }
+}
+
+/* --- Cities instead of a place search: chips to swipe through, under the map --- */
+@media (max-width: 720px) {
+  .hero-cities {
+    order: 1;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin: 14px -16px 0;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hero-cities::-webkit-scrollbar {
+    display: none;
+  }
+  .hero-cities li,
+  .hero-cities::before {
+    flex: none;
+  }
+  .hero-cities a {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--rule);
+    border-radius: 100px;
+    text-decoration: none;
+  }
+  .city-doors {
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .city-doors a {
+    padding: 12px 14px;
+  }
+  .city-doors strong {
+    font-size: 16px;
+  }
+}
+
+/* --- Mexico --- */
+@media (max-width: 720px) {
+  #picado {
+    height: 28px;
+  }
+  #hero h1 {
+    font-size: clamp(40px, 11.6vw, 52px);
+    line-height: 1;
+  }
+  .gap-grid {
+    gap: 24px;
+  }
+  .state-rows.short li:nth-child(n + 11) {
+    display: none;
+  }
+  .state-rows + .cov-more {
+    margin-top: 12px;
+  }
+}
+
+@media (min-width: 721px) {
+  .state-rows + .cov-more {
+    display: none;
+  }
+}

@@ -74,7 +74,13 @@
     </header>
 
     <!-- Legend -->
-    <aside id="legend" aria-label="Sidewalk filters">
+    <aside id="legend" class="collapsed" aria-label="Sidewalk filters">
+      <!-- Phones only: the legend is a bottom sheet that folds down to the summary row (src/sheet.js). -->
+      <button type="button" id="sheet-toggle" aria-expanded="false" aria-label="Show details"></button>
+      <div id="sheet-summary">
+        <span id="sheet-scope">Mexico</span>
+        <div class="stack" id="sheet-stack" aria-hidden="true"></div>
+      </div>
       <h2>Sidewalks</h2>
       <label class="toggle row" id="unified-row">
         <input type="checkbox" id="toggle-unified" checked />
@@ -103,7 +109,7 @@
       <p class="credit">Data: INEGI Inventario Nacional de Viviendas 2020 · © OpenStreetMap contributors</p>
     </aside>
 
-    <!-- Layer toggles -->
+    <!-- Layer toggles. On phones src/main.js moves this into a layers button under the zoom buttons. -->
     <aside id="layers" aria-label="Map layers">
       <h2>Layers</h2>
       <label class="toggle">

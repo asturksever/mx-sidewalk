@@ -1,6 +1,7 @@
 import STATS from './stats.json';
 import './contact.js';
 import { initUpdates } from './updates.js';
+import './folds.js';
 
 initUpdates();
 
@@ -75,6 +76,23 @@ document.getElementById('state-rows').replaceChildren(
     return li;
   }),
 );
+
+// Every state is a long scroll on a phone: show the ten with the most missing until asked for the rest.
+{
+  const list = document.getElementById('state-rows');
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'cov-more';
+  more.setAttribute('aria-controls', list.id);
+  const show = (all) => {
+    list.classList.toggle('short', !all);
+    more.textContent = all ? 'Show fewer' : `Show all ${rows.length} states`;
+    more.setAttribute('aria-expanded', String(all));
+  };
+  more.addEventListener('click', () => show(list.classList.contains('short')));
+  list.after(more);
+  show(false);
+}
 
 // --- Cities: straight into the map at that place. Kept in step with PLACES in src/main.js. ---
 // The map keeps its view in the hash: #zoom/lat/lng/bearing/pitch.
