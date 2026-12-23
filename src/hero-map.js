@@ -2,16 +2,19 @@
 // zooming takes Ctrl or ⌘ with the wheel and panning takes two fingers on a touch screen.
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Protocol } from 'pmtiles';
+import { PMTiles, Protocol } from 'pmtiles';
+import { RangeSource } from './ranges.js';
 import { buildStyle } from './basemap-style.js';
 
-maplibregl.addProtocol('pmtiles', new Protocol().tile);
+const protocol = new Protocol();
+maplibregl.addProtocol('pmtiles', protocol.tile);
 
 // The same archive the map reads (see src/main.js).
 const PMTILES_URL = new URL(
   import.meta.env.VITE_PMTILES_URL || `${import.meta.env.BASE_URL}data/mexico_sidewalks.pmtiles`,
   location.href,
 ).href;
+protocol.add(new PMTiles(new RangeSource(PMTILES_URL)));
 
 const el = document.getElementById('hero-map');
 const open = document.getElementById('hero-open');

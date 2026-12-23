@@ -1,6 +1,7 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Protocol } from 'pmtiles';
+import { PMTiles, Protocol } from 'pmtiles';
+import { RangeSource } from './ranges.js';
 import { buildStyle, COLORS } from './basemap-style.js';
 import { initSheet } from './sheet.js';
 import STATS from './stats.json';
@@ -20,6 +21,7 @@ const pmtilesUrl = new URL(
   import.meta.env.VITE_PMTILES_URL || `${import.meta.env.BASE_URL}data/mexico_sidewalks.pmtiles`,
   location.href,
 ).href;
+protocol.add(new PMTiles(new RangeSource(pmtilesUrl)));
 
 const map = new maplibregl.Map({
   container: 'map',
