@@ -16,5 +16,16 @@
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
   "observability": { "enabled": true },
   // Read-only: the national archive.
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "ca-sidewalk-tiles", "remote": true }]
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "ca-sidewalk-tiles", "remote": true }],
+  // Staging at https://staging.opensidewalks.org/mx/ (Worker mx-sidewalks-staging), in front of the
+  // us-sidewalks-staging Custom Domain in the same way. Same build, then: npx wrangler@4 deploy --env staging
+  // Routes, vars and bindings are not inherited by an environment, so they are repeated here.
+  "env": {
+    "staging": {
+      "routes": [{ "pattern": "staging.opensidewalks.org/mx*", "zone_name": "opensidewalks.org" }],
+      "workers_dev": false,
+      "vars": { "STAGING": "1" },
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "ca-sidewalk-tiles", "remote": true }]
+    }
+  }
 }
