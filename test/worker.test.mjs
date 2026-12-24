@@ -85,3 +85,13 @@ test("whole-file and over-long requests are still refused", async () => {
   assert.equal((await read("0-")).status, 416);
   assert.equal((await read(`0-${3 * 1024 * 1024}`)).status, 416);
 });
+
+test("staging keeps its own host and stays out of search results", async () => {
+  const get = (url, env) => worker.fetch(new Request(url), { ASSETS: { fetch: async () => new Response("page") }, ...env }, {});
+  const staging = await get("https://staging.opensidewalks.org/mx/map/", { STAGING: "1" });
+  assert.equal(staging.status, 200);
+  assert.equal(staging.headers.get("x-robots-tag"), "noindex, nofollow");
+  const live = await get("https://www.opensidewalks.org/mx/map/", {});
+  assert.equal(live.status, 200);
+  assert.equal(live.headers.get("x-robots-tag"), null);
+});

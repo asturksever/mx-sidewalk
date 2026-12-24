@@ -14,35 +14,44 @@ const heads = new Map();
 
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    // The route also catches paths like /mxyz; those belong to the Custom Domain Worker behind this one.
-    if (url.pathname !== PREFIX && !url.pathname.startsWith(PREFIX + "/")) return fetch(request);
-    // One address, as for /us: the bare domain and plain http go to https://www.opensidewalks.org/mx/.
-    // Temporary redirects, like the US site's. Other hosts (local development) keep their own origin.
-    const pub = url.hostname === HOST || url.hostname === "opensidewalks.org";
-    const origin = pub ? `https://${HOST}` : url.origin;
-    const path0 = url.pathname === PREFIX ? PREFIX + "/" : url.pathname;
-    if (origin !== url.origin || path0 !== url.pathname) return Response.redirect(`${origin}${path0}${url.search}`, 302);
-    const path = url.pathname.slice(PREFIX.length);
-    const data = /^\/data\/([^/]+)$/.exec(path);
-    if (data && SERVED.test(data[1])) return object(request, env, ctx, data[1]);
-    const res = await env.ASSETS.fetch(new Request(new URL(path + url.search, url.origin), request));
-    // The asset server redirects without the prefix.
-    const to = res.headers.get("location");
-    if (res.status >= 300 && res.status < 400 && to?.startsWith("/") && !to.startsWith("//")) {
-      const headers = new Headers(res.headers);
-      headers.set("location", PREFIX + to);
-      return new Response(null, { status: res.status, headers });
-    }
-    // Vite fingerprints everything under /assets, so it can be cached for good.
-    if (res.ok && path.startsWith("/assets/")) {
-      const out = new Response(res.body, res);
-      out.headers.set("cache-control", "public, max-age=31536000, immutable");
-      return out;
-    }
-    return res;
+    const res = await serve(request, env, ctx);
+    if (!env.STAGING) return res;
+    // The staging copy at staging.opensidewalks.org stays out of search results.
+    const out = new Response(res.body, res);
+    out.headers.set("x-robots-tag", "noindex, nofollow");
+    return out;
   },
 };
+
+async function serve(request, env, ctx) {
+  const url = new URL(request.url);
+  // The route also catches paths like /mxyz; those belong to the Custom Domain Worker behind this one.
+  if (url.pathname !== PREFIX && !url.pathname.startsWith(PREFIX + "/")) return fetch(request);
+  // One address, as for /us: the bare domain and plain http go to https://www.opensidewalks.org/mx/.
+  // Temporary redirects, like the US site's. Other hosts (local development) keep their own origin.
+  const pub = url.hostname === HOST || url.hostname === "opensidewalks.org";
+  const origin = pub ? `https://${HOST}` : url.origin;
+  const path0 = url.pathname === PREFIX ? PREFIX + "/" : url.pathname;
+  if (origin !== url.origin || path0 !== url.pathname) return Response.redirect(`${origin}${path0}${url.search}`, 302);
+  const path = url.pathname.slice(PREFIX.length);
+  const data = /^\/data\/([^/]+)$/.exec(path);
+  if (data && SERVED.test(data[1])) return object(request, env, ctx, data[1]);
+  const res = await env.ASSETS.fetch(new Request(new URL(path + url.search, url.origin), request));
+  // The asset server redirects without the prefix.
+  const to = res.headers.get("location");
+  if (res.status >= 300 && res.status < 400 && to?.startsWith("/") && !to.startsWith("//")) {
+    const headers = new Headers(res.headers);
+    headers.set("location", PREFIX + to);
+    return new Response(null, { status: res.status, headers });
+  }
+  // Vite fingerprints everything under /assets, so it can be cached for good.
+  if (res.ok && path.startsWith("/assets/")) {
+    const out = new Response(res.body, res);
+    out.headers.set("cache-control", "public, max-age=31536000, immutable");
+    return out;
+  }
+  return res;
+}
 
 async function headOf(env, key, renew = false) {
   const known = heads.get(key);
